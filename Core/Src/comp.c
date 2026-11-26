@@ -71,7 +71,7 @@ void MX_COMP2_Init(void)
 
   /* USER CODE END COMP2_Init 1 */
   hcomp2.Instance = COMP2;
-  hcomp2.Init.InputPlus = COMP_INPUT_PLUS_IO1;
+  hcomp2.Init.InputPlus = COMP_INPUT_PLUS_IO2;
   hcomp2.Init.InputMinus = COMP_INPUT_MINUS_DAC1_CH2;
   hcomp2.Init.OutputPol = COMP_OUTPUTPOL_NONINVERTED;
   hcomp2.Init.Hysteresis = COMP_HYSTERESIS_NONE;
@@ -184,7 +184,7 @@ void MX_COMP6_Init(void)
   hcomp6.Init.OutputPol = COMP_OUTPUTPOL_NONINVERTED;
   hcomp6.Init.Hysteresis = COMP_HYSTERESIS_NONE;
   hcomp6.Init.BlankingSrce = COMP_BLANKINGSRC_NONE;
-  hcomp6.Init.TriggerMode = COMP_TRIGGERMODE_NONE;
+  hcomp6.Init.TriggerMode = COMP_TRIGGERMODE_IT_RISING;
   if (HAL_COMP_Init(&hcomp6) != HAL_OK)
   {
     Error_Handler();
@@ -253,9 +253,9 @@ void HAL_COMP_MspInit(COMP_HandleTypeDef* compHandle)
 
     __HAL_RCC_GPIOA_CLK_ENABLE();
     /**COMP2 GPIO Configuration
-    PA7     ------> COMP2_INP
+    PA3     ------> COMP2_INP
     */
-    GPIO_InitStruct.Pin = GPIO_PIN_7;
+    GPIO_InitStruct.Pin = GPIO_PIN_3;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
@@ -336,6 +336,9 @@ void HAL_COMP_MspInit(COMP_HandleTypeDef* compHandle)
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
+    /* COMP6 interrupt Init */
+    HAL_NVIC_SetPriority(COMP4_5_6_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(COMP4_5_6_IRQn);
   /* USER CODE BEGIN COMP6_MspInit 1 */
 
   /* USER CODE END COMP6_MspInit 1 */
@@ -386,9 +389,9 @@ void HAL_COMP_MspDeInit(COMP_HandleTypeDef* compHandle)
   /* USER CODE END COMP2_MspDeInit 0 */
 
     /**COMP2 GPIO Configuration
-    PA7     ------> COMP2_INP
+    PA3     ------> COMP2_INP
     */
-    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_7);
+    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_3);
 
   /* USER CODE BEGIN COMP2_MspDeInit 1 */
 
@@ -450,6 +453,8 @@ void HAL_COMP_MspDeInit(COMP_HandleTypeDef* compHandle)
     */
     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_11);
 
+    /* COMP6 interrupt Deinit */
+    HAL_NVIC_DisableIRQ(COMP4_5_6_IRQn);
   /* USER CODE BEGIN COMP6_MspDeInit 1 */
 
   /* USER CODE END COMP6_MspDeInit 1 */

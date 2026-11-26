@@ -12,14 +12,19 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
+# C++ settings for user code (UserCode/**.cpp)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 
 # Define the build type
-if(NOT CMAKE_BUILD_TYPE)
+if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug")
-endif()
+endif ()
 
 # Set the project name
-set(CMAKE_PROJECT_NAME armor)
+set(CMAKE_PROJECT_NAME three_friction)
 
 # Enable compile command to ease indexing with e.g. clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
@@ -39,30 +44,54 @@ add_subdirectory(cmake/stm32cubemx)
 
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined library search paths
+        # Add user defined library search paths
 )
 
 # Add sources to executable
+# User code lives under UserCode/ ; collect C and C++ files recursively.
+# CONFIGURE_DEPENDS makes CMake re-glob when files are added/removed.
+file(GLOB_RECURSE USER_SOURCES CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/*.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/*.cpp
+)
+
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+        ${USER_SOURCES}
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/Common
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/HAL
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/DRV
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/DRV/motor
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/SRV
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/APP
+        ${CMAKE_CURRENT_SOURCE_DIR}/UserCode/ENT
+
+        ${CMAKE_CURRENT_SOURCE_DIR}/Middlewares/Third_Party/etl/include
 )
 
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
+        # Add user defined symbols
+        ARM_MATH_CM4
 )
+
+# C++ only: warn when a parameter/local shadows a member or another local.
+# Kept out of CXX flags globally because CubeMX/HAL C code would be noisy.
+#target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE
+#    $<$<COMPILE_LANGUAGE:CXX>:-Wshadow>
+#)
 
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 
 # Add linked libraries
 target_link_libraries(${CMAKE_PROJECT_NAME}
-    stm32cubemx
+        stm32cubemx
 
-    # Add user defined libraries
+        # Add user defined libraries
+        arm_cortexM4lf_math
 )

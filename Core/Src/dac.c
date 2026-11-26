@@ -147,6 +147,10 @@ void HAL_DAC_MspInit(DAC_HandleTypeDef* dacHandle)
   /* USER CODE END DAC4_MspInit 0 */
     /* DAC4 clock enable */
     __HAL_RCC_DAC4_CLK_ENABLE();
+
+    /* DAC4 interrupt Init */
+    HAL_NVIC_SetPriority(TIM7_DAC_IRQn, 15, 0);
+    HAL_NVIC_EnableIRQ(TIM7_DAC_IRQn);
   /* USER CODE BEGIN DAC4_MspInit 1 */
 
   /* USER CODE END DAC4_MspInit 1 */
@@ -174,6 +178,9 @@ void HAL_DAC_MspDeInit(DAC_HandleTypeDef* dacHandle)
   /* USER CODE END DAC4_MspDeInit 0 */
     /* Peripheral clock disable */
     __HAL_RCC_DAC4_CLK_DISABLE();
+
+    /* DAC4 interrupt Deinit */
+    HAL_NVIC_DisableIRQ(TIM7_DAC_IRQn);
   /* USER CODE BEGIN DAC4_MspDeInit 1 */
 
   /* USER CODE END DAC4_MspDeInit 1 */

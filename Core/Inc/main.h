@@ -57,6 +57,14 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define KEY_R_Pin GPIO_PIN_13
+#define KEY_R_GPIO_Port GPIOC
+#define KEY_L_Pin GPIO_PIN_14
+#define KEY_L_GPIO_Port GPIOC
+#define KEY_P_Pin GPIO_PIN_15
+#define KEY_P_GPIO_Port GPIOC
+#define ESP32_EN_Pin GPIO_PIN_7
+#define ESP32_EN_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
